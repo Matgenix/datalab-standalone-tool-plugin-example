@@ -5,6 +5,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     PATH=/app/.venv/bin:$PATH
 
 WORKDIR /app
+# Copy only the files needed to build the service. `COPY .` could store local
+# files, including secrets, in image layers even if they are deleted later.
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 RUN uv sync --locked --no-dev --extra service

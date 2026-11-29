@@ -53,6 +53,10 @@ docker build -t datalab-standalone-tool-plugin-example:<reviewed-version> .
 docker run --rm --env-file /path/to/tool.env -p 127.0.0.1:8000:8000 datalab-standalone-tool-plugin-example:<reviewed-version>
 ```
 
+Do not replace the Dockerfile's specific `COPY` commands with `COPY .`. Doing so
+could add local files, including secrets, to the image even if they are deleted
+later.
+
 > **TODO:** Replace these development commands with production deployment,
 > proxy, TLS, secret-management, logging, health-check, upgrade, and rollback
 > instructions for the real application.
