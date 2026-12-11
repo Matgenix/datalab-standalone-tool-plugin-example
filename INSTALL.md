@@ -22,26 +22,27 @@ cd pydatalab
 uv run invoke dev.install
 ```
 
-### Configure the provider and external service
+### Configure the tool provider and standalone service
 
-The provider runs inside the datalab API. Start the external service separately.
+The provider runs in the datalab API. Start the standalone service separately.
 Use `.env.example` as a reference for the settings below.
 
-| Environment variable | datalab API | External service |
+| Environment variable | datalab API | Standalone service |
 |---|---|---|
-| `DATALAB_HELLO_STANDALONE_PUBLIC_URL` | Required | Same public origin |
-| `DATALAB_HELLO_STANDALONE_CLIENT_SECRET` | Required | Same secret |
-| `DATALAB_HELLO_STANDALONE_DATALAB_BROWSER_API_URL` | — | API base URL reachable by the browser |
-| `DATALAB_HELLO_STANDALONE_DATALAB_API_URL` | — | API base URL reachable by the service |
+| `DATALAB_HELLO_STANDALONE_PUBLIC_URL` | Tool public URL (origin only) | Same tool public URL |
+| `DATALAB_HELLO_STANDALONE_CLIENT_SECRET` | Client secret | Same client secret |
+| `DATALAB_HELLO_STANDALONE_DATALAB_BROWSER_API_URL` | — | Browser-facing datalab API URL |
+| `DATALAB_HELLO_STANDALONE_DATALAB_API_URL` | — | Internal datalab API URL |
 | `DATALAB_HELLO_STANDALONE_COOKIE_SECRET` | — | Required, distinct from the client secret |
 
-Include any API path prefix, such as `/api`, before `/v0.1` in the two API base URLs.
+Set both datalab API URLs before `/v0.1`, including any prefix such as `/api`.
+They can be the same URL if reachable by both the browser and the service.
 Generate two distinct high-entropy secrets of at least 32 characters. Keep them
 outside the build context and source control. Rotate the shared client secret in
 both processes together.
 
-For a native API, export the two provider settings in the environment that starts
-it. For example, from `pydatalab/` in a local development setup:
+For a native datalab API, export the tool public URL and client secret before
+starting it. For example, from `pydatalab/` in a local development setup:
 
 ```shell
 set -a
@@ -70,9 +71,9 @@ is the source for Docker behavior, upgrades, rollback, removal, and tool orderin
 or disabling.
 
 
-## Run the independent external service
+## Run the standalone service
 
-Put all five settings in the external service's environment. To run it natively:
+Put all five settings in the service's environment. To run it natively:
 
 ```shell
 set -a
@@ -82,7 +83,7 @@ uv sync --locked --extra service
 uv run gunicorn --bind 127.0.0.1:8000 'datalab_hello_standalone_tool.service:create_app()'
 ```
 
-Or build the independent image:
+Or run it in a container:
 
 ```shell
 docker build -t datalab-standalone-tool-plugin-example:<reviewed-version> .
@@ -114,14 +115,10 @@ uv run pytest
 uv run pre-commit run --all-files
 ```
 
-
 For local service testing, export loopback URLs and distinct secrets, then run
 `uv run flask --app 'datalab_hello_standalone_tool.service:create_app()' run --port 8000`.
-The provider adapter still runs in the separately started Datalab API.
-
-
-
+Start the datalab API separately to load the tool provider.
 
 For integration testing, replace the Git source above with an editable path to
-this checkout. Rerun `uv run invoke dev.install`, restart datalab, and exercise
-the tool as a normal user.
+this checkout. Rerun `uv run invoke dev.install`, restart the datalab API,
+and exercise the tool as a normal user.

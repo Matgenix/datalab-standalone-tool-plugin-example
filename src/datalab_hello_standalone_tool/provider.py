@@ -1,4 +1,4 @@
-"""Datalab-side provider adapter for the external Hello standalone service."""
+"""Tool provider for Hello standalone, installed in the datalab API."""
 
 import hmac
 import json
@@ -28,7 +28,7 @@ MAX_REQUEST_BYTES = 2 * 1024
 TOOL_SESSION_LIFETIME_SECONDS = 5 * 60
 _HANDOFF_CODE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$", re.ASCII)
 _VERIFIER_PATTERN = re.compile(r"^[A-Za-z0-9._~-]{43,128}$", re.ASCII)
-_INVALID_EXCHANGE: dict[str, object] = {"error": "Invalid or expired authorization"}
+_INVALID_EXCHANGE: dict[str, object] = {"error": "Invalid or expired authorization code"}
 
 
 @lru_cache(maxsize=1)
@@ -77,7 +77,7 @@ def _exact_exchange_payload() -> tuple[str, str] | None:
 
 @TOOL_BLUEPRINT.post("/exchange")
 def exchange():
-    """Exchange one browser-authorized PKCE code for a short delegated token."""
+    """Exchange an authorization code and PKCE verifier for a tool access token."""
     payload = _exact_exchange_payload()
     if payload is None:
         return _invalid_exchange()
@@ -110,7 +110,7 @@ def exchange():
 
 
 class HelloStandaloneToolProvider(ToolProvider):
-    """Provide Hello standalone through datalab's Tools catalog."""
+    """Expose Hello standalone as a standalone tool in datalab."""
 
     id = TOOL_ID
     metadata = ToolMetadata(
@@ -140,7 +140,7 @@ class HelloStandaloneToolProvider(ToolProvider):
         self._provider_settings = _settings() if settings is None else settings
 
     def authenticate_service_request(self) -> bool:
-        """Authenticate the fixed confidential client with constant-time comparisons."""
+        """Authenticate the standalone service, which uses the tool ID as its client ID."""
         authorization = request.authorization
         username = authorization.username if authorization and authorization.type == "basic" else ""
         password = authorization.password if authorization and authorization.type == "basic" else ""
@@ -153,12 +153,12 @@ class HelloStandaloneToolProvider(ToolProvider):
         context: ToolContext,
         grants: ToolLaunchGrantIssuer,
     ) -> str:
-        """Issue a pending service launch and return the fixed external login URL."""
+        """Issue a launch code and return the standalone service's login URL."""
         del context
-        code = grants.issue_service_launch(
+        launch_code = grants.issue_service_launch(
             TOOL_ID,
             self._provider_settings.callback_url,
             lifetime_seconds=5 * 60,
         )
-        fragment = urlencode({"datalab_launch_code": code})
+        fragment = urlencode({"datalab_launch_code": launch_code})
         return f"{self._provider_settings.login_url}#{fragment}"

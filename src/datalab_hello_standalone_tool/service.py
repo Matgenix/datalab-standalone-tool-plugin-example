@@ -1,4 +1,4 @@
-"""Minimal, replaceable Flask implementation of the external handoff."""
+"""Standalone Flask service for the datalab tool handoff."""
 
 import base64
 import hashlib
@@ -52,9 +52,10 @@ def _exchange_result(payload: Any) -> dict[str, Any]:
         not isinstance(payload["display_name"], str) or len(payload["display_name"]) > 256
     ):
         raise ValueError("Invalid exchange")
-    if not isinstance(payload["tool_access_token"], str) or not 0 < len(
-        payload["tool_access_token"]
-    ) <= 4096:
+    if (
+        not isinstance(payload["tool_access_token"], str)
+        or not 0 < len(payload["tool_access_token"]) <= 4096
+    ):
         raise ValueError("Invalid exchange")
     if not isinstance(payload["expires_at"], str) or len(payload["expires_at"]) > 64:
         raise ValueError("Invalid exchange")
@@ -80,7 +81,7 @@ def create_app(
     settings: ServiceSettings | None = None,
     http_client: httpx.Client | None = None,
 ) -> Flask:
-    """Create the one-shot external service; arguments are test seams only."""
+    """Create the standalone service that renders one result per launch."""
     settings = settings or load_service_settings()
     client = http_client or httpx.Client(
         timeout=httpx.Timeout(8, connect=3), follow_redirects=False
@@ -262,12 +263,12 @@ def create_app(
                 or not isinstance(user.get("immutable_id"), str)
                 or not hmac.compare_digest(user["immutable_id"], result["user_id"])
             ):
-                raise ValueError("Subject mismatch")
+                raise ValueError("Unable to verify the datalab user ID")
             response = make_response(
                 render_template(
                     "page.html",
                     page="result",
-                    display_name=result["display_name"] or "Datalab user",
+                    display_name=result["display_name"] or "datalab user",
                     selection=result.get("selection"),
                 )
             )

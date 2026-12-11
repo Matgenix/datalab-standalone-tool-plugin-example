@@ -9,39 +9,28 @@
 
 # Hello standalone
 
-A standalone Hello World tool for datalab
+Hello standalone demonstrates the datalab browser handoff. It greets the
+signed-in user and shows any item refcodes passed by **Open selected**.
+The [user guide](https://matgenix.github.io/datalab-standalone-tool-plugin-example/)
+shows both ways to open the tool.
 
-This is a trusted datalab
-standalone tool plugin
-generated with the
+The project was generated with the
 [datalab tool plugin template](https://github.com/Matgenix/datalab-tool-plugin-template).
-
-
-This repository produces two separately started runtimes: a provider adapter
-installed in the Datalab API and an external web process on its own origin.
-
-> **TODO:** Replace this generated text with a short description of the real
-> application, its user workflow, and its architecture. Flask/Gunicorn are only
-> a replaceable starting point.
-
+It has a tool provider installed in the datalab API and a standalone Flask
+service on its own origin. The service uses a tool access token for one
+datalab API request and discards it after rendering the result.
 
 ## Documentation
 
-- **Users:** read the [Hello standalone user guide](https://Matgenix.github.io/datalab-standalone-tool-plugin-example/).
 - **Deployment administrators:** follow [INSTALL.md](INSTALL.md) for the exact
   package and installation steps.
 - **Developers:** use [INSTALL.md](INSTALL.md#development-setup) for local setup
-  and the datalab
-  [tool plugin development guide](https://docs.datalab-org.io/en/latest/plugin-development/tool-plugin/)
-  for the provider, permissions, testing, and release workflow.
+  and the [standalone tool tutorial](https://docs.datalab-org.io/en/latest/plugin-development/standalone-tool-plugin/)
+  for browser authorization and service exchange.
 
 Deployment administrators must review this plugin's source, dependencies,
 built assets, maintainers, and release provenance before installation or
 upgrade.
-
-See [INSTALL.md](INSTALL.md) for the generated development setup. Replace it
-with the real application's deployment documentation before release.
-
 
 Releases are created from semantic version tags on
 [GitHub](https://github.com/Matgenix/datalab-standalone-tool-plugin-example/releases).

@@ -1,4 +1,4 @@
-"""Validated configuration shared by the provider adapter and external service."""
+"""Validated settings for the tool provider and standalone service."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def join_url(base_url: str, fixed_path: str) -> str:
 
 @dataclass(frozen=True)
 class ProviderSettings:
-    """Startup-validated settings used inside the Datalab API process."""
+    """Startup-validated settings for the tool provider in the datalab API."""
 
     public_url: str
     client_secret: str = field(repr=False)
@@ -102,7 +102,7 @@ class ProviderSettings:
 
 @dataclass(frozen=True)
 class ServiceSettings:
-    """Startup-validated settings used by the external web process."""
+    """Startup-validated settings for the standalone service."""
 
     public_url: str
     datalab_browser_api_url: str
@@ -132,7 +132,7 @@ class ServiceSettings:
 
 
 def load_provider_settings(environment: Mapping[str, str] | None = None) -> ProviderSettings:
-    """Load and validate the provider adapter's environment once at startup."""
+    """Load the tool provider's settings from the environment."""
     values = os.environ if environment is None else environment
     public_name = f"{ENV_PREFIX}_PUBLIC_URL"
     return ProviderSettings(
@@ -142,7 +142,7 @@ def load_provider_settings(environment: Mapping[str, str] | None = None) -> Prov
 
 
 def load_service_settings(environment: Mapping[str, str] | None = None) -> ServiceSettings:
-    """Load and validate all external-service settings."""
+    """Load the standalone service's settings from the environment."""
     values = os.environ if environment is None else environment
     public_name = f"{ENV_PREFIX}_PUBLIC_URL"
     browser_name = f"{ENV_PREFIX}_DATALAB_BROWSER_API_URL"
