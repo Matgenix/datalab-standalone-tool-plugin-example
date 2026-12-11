@@ -22,10 +22,47 @@ cd pydatalab
 uv run invoke dev.install
 ```
 
-Restart a native datalab API, or rebuild and recreate its Docker images. Sign in
-as a normal user and confirm that **Hello standalone** appears under **Tools**
-and that **Open selected** appears for a valid selection in the
-configured item tables.
+### Configure the provider and external service
+
+The provider runs inside the datalab API. Start the external service separately.
+Use `.env.example` as a reference for the settings below.
+
+| Environment variable | datalab API | External service |
+|---|---|---|
+| `DATALAB_HELLO_STANDALONE_PUBLIC_URL` | Required | Same public origin |
+| `DATALAB_HELLO_STANDALONE_CLIENT_SECRET` | Required | Same secret |
+| `DATALAB_HELLO_STANDALONE_DATALAB_BROWSER_API_URL` | — | API base URL reachable by the browser |
+| `DATALAB_HELLO_STANDALONE_DATALAB_API_URL` | — | API base URL reachable by the service |
+| `DATALAB_HELLO_STANDALONE_COOKIE_SECRET` | — | Required, distinct from the client secret |
+
+Include any API path prefix, such as `/api`, before `/v0.1` in the two API base URLs.
+Generate two distinct high-entropy secrets of at least 32 characters. Keep them
+outside the build context and source control. Rotate the shared client secret in
+both processes together.
+
+For a native API, export the two provider settings in the environment that starts
+it. For example, from `pydatalab/` in a local development setup:
+
+```shell
+set -a
+. /path/to/tool-provider.env
+set +a
+uv run invoke dev.serve
+```
+
+For Docker, add the same two settings to an env file and reference it in your
+Compose override:
+
+```yaml
+services:
+  api:
+    env_file:
+      - /path/to/tool-provider.env
+```
+
+Use the override when you rebuild and recreate the API and webapp. After the
+API starts, confirm that **Hello standalone** appears under **Tools**. If it is
+missing, check the API startup logs for a provider configuration error.
 
 The generic datalab
 [plugin operations guide](https://docs.datalab-org.io/en/latest/plugins/#installing-and-maintaining-plugins)
@@ -35,13 +72,12 @@ or disabling.
 
 ## Run the independent external service
 
-Installing the provider does not start the external app. Configure the five
-variables listed in `.env.example`, generating two distinct high-entropy
-secrets.
-
-Run the replaceable reference service natively:
+Put all five settings in the external service's environment. To run it natively:
 
 ```shell
+set -a
+. /path/to/tool.env
+set +a
 uv sync --locked --extra service
 uv run gunicorn --bind 127.0.0.1:8000 'datalab_hello_standalone_tool.service:create_app()'
 ```
@@ -57,10 +93,14 @@ Do not replace the Dockerfile's specific `COPY` commands with `COPY .`. Doing so
 could add local files, including secrets, to the image even if they are deleted
 later.
 
-> **TODO:** Replace these development commands with production deployment,
-> proxy, TLS, secret-management, logging, health-check, upgrade, and rollback
-> instructions for the real application.
+Check `/healthz` on the service, then sign in to datalab as a normal user and
+launch **Hello standalone**. Also check that **Open selected** appears for a
+valid selection in the configured item tables.
 
+For production, follow the datalab
+[standalone service deployment guide](https://docs.datalab-org.io/en/latest/deployment/#plugin-provided-standalone-services)
+for proxy, TLS, and logging requirements. This reference service requires HTTPS
+outside loopback.
 
 ## Development setup
 
